@@ -5,7 +5,10 @@ use std::sync::{
     atomic::{AtomicU64, Ordering},
 };
 
-use soukoban::solver::{Node, Observer, State};
+use soukoban::{
+    solver::{Node, Observer},
+    state::State,
+};
 
 /// Thread-safe search statistics for polling from another thread. Clone the
 /// handle to share it between the solving thread and polling threads.
