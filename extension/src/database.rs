@@ -339,7 +339,7 @@ impl Database {
     fn upsert_levels_from_str(&self, levels_xsb: &str, collection_name: &str) {
         let tx = self.conn().unchecked_transaction().unwrap();
 
-        let collection_id: i64 = self.upsert_collection(collection_name);
+        let collection_id = self.upsert_collection(collection_name);
 
         let mut idx = 0;
         for level in Level::load_from_str(levels_xsb) {
@@ -361,9 +361,8 @@ impl Database {
             INSERT INTO tb_collection (name) VALUES (?1)
             ON CONFLICT(name) DO UPDATE SET name = excluded.name
             RETURNING id";
-        self.conn()
-            .query_row(UPSERT_COLLECTION, (name,), |row| row.get("id"))
-            .unwrap()
+        let mut statement = self.conn().prepare_cached(UPSERT_COLLECTION).unwrap();
+        statement.query_row((name,), |row| row.get("id")).unwrap()
     }
 
     fn upsert_level(&self, level: Level) -> i64 {
@@ -385,29 +384,26 @@ impl Database {
                     author = COALESCE(author, excluded.author),
                     comments = COALESCE(comments, excluded.comments)
                 RETURNING id";
-        let level_id: i64 = self
-            .conn()
-            .query_row(
-                UPSERT_LEVEL,
-                (map_xsb, title, author, comments, hash),
-                |row| row.get("id"),
-            )
-            .unwrap();
-        level_id
+        let mut statement = self.conn().prepare_cached(UPSERT_LEVEL).unwrap();
+        statement
+            .query_row((map_xsb, title, author, comments, hash), |row| {
+                row.get("id")
+            })
+            .unwrap()
     }
 
     fn add_level_to_collection(&self, collection_id: i64, level_id: i64, idx: Option<i64>) {
         let idx = idx.unwrap_or_else(|| {
             const QUERY_NEXT_IDX: &str =
                 "SELECT COALESCE(MAX(idx), 0) + 1 AS idx FROM tb_collection_level WHERE collection_id = ?";
-            self.conn()
-                .query_one(QUERY_NEXT_IDX, (collection_id,), |row| row.get("idx"))
+            let mut statement = self.conn().prepare_cached(QUERY_NEXT_IDX).unwrap();
+            statement
+                .query_one((collection_id,), |row| row.get("idx"))
                 .unwrap()
         });
         const ADD_LEVEL_TO_COLLECTION: &str = "INSERT OR IGNORE INTO tb_collection_level (collection_id, level_id, idx) VALUES (?1, ?2, ?3)";
-        self.conn()
-            .execute(ADD_LEVEL_TO_COLLECTION, (collection_id, level_id, idx))
-            .unwrap();
+        let mut statement = self.conn().prepare_cached(ADD_LEVEL_TO_COLLECTION).unwrap();
+        statement.execute((collection_id, level_id, idx)).unwrap();
     }
 
     fn query_move_optimal_lurd(&self, level_id: i64) -> Option<String> {
