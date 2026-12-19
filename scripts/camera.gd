@@ -34,6 +34,7 @@ func _ready():
 	Settings.setting_changed.connect(_on_setting_changed)
 	target_position = global_position
 
+	_on_setting_changed("video", "fov", Settings.get_value("video", "fov"))
 	_on_setting_changed("gameplay", "2d_view", Settings.get_value("gameplay", "2d_view"))
 
 
