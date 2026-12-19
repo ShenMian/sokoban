@@ -234,7 +234,6 @@ func _on_setting_changed(section: String, key: String, value: Variant) -> void:
 		elif key == "theme":
 			MapTheme.apply_theme_for_variants(self)
 			rebuild()
-			_respawn_player_and_boxes()
 		elif key == "checkerboard":
 			checkerboard_shading = value
 			rebuild()

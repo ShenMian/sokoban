@@ -126,16 +126,21 @@ func grid_position() -> Vector2i:
 
 
 func _on_setting_changed(section: String, key: String, value: Variant):
-	if section == "gameplay" and key == "animation_speed":
-		match value:
-			E.AnimationSpeed.SLOW:
-				_duration_multiplier = 1.0
-			E.AnimationSpeed.NORMAL:
-				_duration_multiplier = 0.5
-			E.AnimationSpeed.FAST:
-				_duration_multiplier = 0.25
-			E.AnimationSpeed.INSTANT:
-				pass
+	if section == "gameplay":
+		if key == "theme":
+			for i in mesh.mesh.get_surface_count():
+				var material := mesh.get_surface_override_material(i) as StandardMaterial3D
+				material.albedo_texture = mesh.mesh.surface_get_material(i).albedo_texture
+		elif key == "animation_speed":
+			match value:
+				E.AnimationSpeed.SLOW:
+					_duration_multiplier = 1.0
+				E.AnimationSpeed.NORMAL:
+					_duration_multiplier = 0.5
+				E.AnimationSpeed.FAST:
+					_duration_multiplier = 0.25
+				E.AnimationSpeed.INSTANT:
+					pass
 
 
 func _on_area_entered(area: Area3D) -> void:
