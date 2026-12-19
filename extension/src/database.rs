@@ -24,8 +24,6 @@ impl Database {
     /// Creates the database and its schema if it does not exist.
     #[func]
     pub fn open(&mut self, path: String) {
-        let is_new = !FileAccess::file_exists(&path);
-
         let project_settings = ProjectSettings::singleton();
         let full_path = project_settings.globalize_path(&path).to_string();
 
@@ -33,11 +31,10 @@ impl Database {
         // Explicitly enable foreign key enforcement, including ON DELETE CASCADE.
         conn.pragma_update(None, "foreign_keys", true)
             .expect("failed to enable foreign keys");
-        self.connection = Some(conn);
-
-        if is_new {
+        if !conn.table_exists(None, "tb_level").unwrap() {
             self.initialize();
         }
+        self.connection = Some(conn);
     }
 
     /// Checks whether the level table is currently empty.
@@ -499,14 +496,14 @@ impl Database {
                 FOREIGN KEY (level_id) REFERENCES tb_level(id) ON DELETE CASCADE
             );";
 
-        self.conn().execute(CREATE_LEVEL_TABLE, ()).unwrap();
-        self.conn().execute(CREATE_LEVEL_INDEX, ()).unwrap();
-        self.conn().execute(CREATE_COLLECTION_TABLE, ()).unwrap();
-        self.conn()
-            .execute(CREATE_COLLECTION_LEVEL_TABLE, ())
-            .unwrap();
-        self.conn().execute(CREATE_SOLUTION_TABLE, ()).unwrap();
-        self.conn().execute(CREATE_SNAPSHOT_TABLE, ()).unwrap();
+        let tx = self.conn().unchecked_transaction().unwrap();
+        tx.execute(CREATE_LEVEL_TABLE, ()).unwrap();
+        tx.execute(CREATE_LEVEL_INDEX, ()).unwrap();
+        tx.execute(CREATE_COLLECTION_TABLE, ()).unwrap();
+        tx.execute(CREATE_COLLECTION_LEVEL_TABLE, ()).unwrap();
+        tx.execute(CREATE_SOLUTION_TABLE, ()).unwrap();
+        tx.execute(CREATE_SNAPSHOT_TABLE, ()).unwrap();
+        tx.commit().unwrap();
     }
 
     fn conn(&self) -> &Connection {
