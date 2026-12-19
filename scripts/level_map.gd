@@ -155,6 +155,7 @@ func start_solver() -> void:
 
 	deselect_box()
 	_solving = true
+	_update_pushable_hint()
 	update_hud()
 	start_solver_inner(solver_algorithm, solver_strategy)
 
@@ -378,6 +379,8 @@ func _on_player_moved(to: Vector2i, pushed: bool) -> void:
 
 	var from := Vector2i(round(player.global_position.x), round(player.global_position.z))
 	player.move(to - from, pushed)
+	if pushed:
+		_update_pushable_hint()
 	update_hud()
 
 
@@ -386,8 +389,6 @@ func update_hud() -> void:
 	# Update HUD labels
 	hud.moves_label.text = str(get_move_count())
 	hud.pushes_label.text = str(get_push_count())
-
-	_update_pushable_hint()
 
 	# Update toolbar buttons
 	if _solving:

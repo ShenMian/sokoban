@@ -411,7 +411,7 @@ impl LevelMap {
                 break;
             }
         }
-        self.rebuild();
+        self.clear_waypoints();
     }
 
     /// Redoes actions until crossing the next box-change boundary.
@@ -424,7 +424,7 @@ impl LevelMap {
                 break;
             }
         }
-        self.rebuild();
+        self.clear_waypoints();
 
         if self.map().is_solved() {
             self.signals().solved().emit();
@@ -435,7 +435,7 @@ impl LevelMap {
     #[func(rename = undo_all_inner)]
     pub fn undo_all(&mut self) {
         while self.level.undo().is_ok() {}
-        self.rebuild();
+        self.clear_waypoints();
     }
 
     /// Applies an entire LURD action sequence without emitting per-move signals.
@@ -522,8 +522,7 @@ impl LevelMap {
             return;
         }
 
-        self.waypoints.clear();
-        self.costs.clear();
+        self.clear_waypoints();
 
         let dead_positions = self.dead_positions();
         self.base_mut().clear();
@@ -558,6 +557,11 @@ impl LevelMap {
                 }
             }
         }
+    }
+
+    fn clear_waypoints(&mut self) {
+        self.waypoints.clear();
+        self.costs.clear();
     }
 
     fn map(&self) -> &Map {
