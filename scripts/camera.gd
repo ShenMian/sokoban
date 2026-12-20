@@ -14,6 +14,8 @@ var zoom_factor: float:
 			target_position.y = zoom_factor / (2.0 * tan(deg_to_rad(fov) / 2.0))
 		else:
 			_target_size = zoom_factor
+		# Keep orthographic shadow cascades close to the board.
+		far = maxf(100.0, maxf(position.y, target_position.y) + 2.0)
 
 var min_zoom_factor: float = 2.0
 var max_zoom_factor: float = INF

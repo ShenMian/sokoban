@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://bdh3nf8a5fe4m" path="res://assets/textures/icons/next.svg" id="12_w3w6i"]
 [ext_resource type="Script" uid="uid://dow5f4a5ctj3t" path="res://scripts/ui/hud.gd" id="13_hud"]
 [ext_resource type="PackedScene" uid="uid://b4wgt14jxd8a" path="res://scenes/ui/solver_panel.tscn" id="14_solver"]
+[ext_resource type="PackedScene" uid="uid://chewk4odh6k8q" path="res://scenes/daylight.tscn" id="15_daylight"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_00tan"]
 content_margin_left = 5.0
@@ -74,9 +75,7 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 3.94
 fov = 60.0
 script = ExtResource("3_l1v76")
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=218060666]
-transform = Transform3D(0.5234231, 0.8254555, -0.21130912, -0.21130912, 0.36599812, 0.9063078, 0.8254555, -0.42973083, 0.36599812, 0, 7.885663, 0)
-shadow_enabled = true
+[node name="Daylight" parent="." instance=ExtResource("15_daylight")]
 
 [node name="HudLayer" type="CanvasLayer" parent="." unique_id=1118850135]
 

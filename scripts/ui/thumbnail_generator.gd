@@ -68,6 +68,7 @@ func _process(_delta: float) -> void:
 	else:
 		assert(false, "unreachable")
 
+	camera.far = maxf(100.0, camera.position.y + 2.0)
 	render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 

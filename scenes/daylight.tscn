@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://chewk4odh6k8q"]
+
+[ext_resource type="Script" uid="uid://enpugvx5oipa" path="res://scripts/daylight.gd" id="1_daylight"]
+
+[sub_resource type="Environment" id="Environment_daylight"]
+ambient_light_source = 2
+ambient_light_color = Color(0.87, 0.94, 1, 1)
+ambient_light_energy = 0.38
+reflected_light_source = 1
+
+[node name="Daylight" type="WorldEnvironment"]
+environment = SubResource("Environment_daylight")
+script = ExtResource("1_daylight")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.6, -0.69282, 0.4, 0, 0.5, 0.8660254, -0.8, 0.5196152, -0.3, 0, 8, 0)
+light_color = Color(1, 0.98, 0.91, 1)
+light_energy = 0.94
+shadow_enabled = true
+shadow_blur = 0.45
