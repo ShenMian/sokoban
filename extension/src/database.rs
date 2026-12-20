@@ -83,20 +83,28 @@ impl Database {
     /// Imports a level or a solution from an XSB or LURD format string.
     #[func]
     pub fn import_level_from_string(&self, string: String, collection_name: String) {
-        let collection_id = self.upsert_collection(&collection_name);
-        if let Ok(level) = Level::from_str(&string) {
-            let level_id = self.upsert_level(level);
-            self.add_level_to_collection(collection_id, level_id, None);
+        let mut solution = None;
+        let level = if let Ok(level) = Level::from_str(&string) {
+            level
         } else if let Ok(actions) = Actions::from_str(&string) {
             let Ok(map) = Map::with_actions(&actions) else {
                 godot_warn!("failed to parse map from actions");
                 return;
             };
-            let level = Level::from_map(map);
-            let level_id = self.upsert_level(level);
-            self.add_level_to_collection(collection_id, level_id, None);
-            self.add_solution(level_id, string);
+            solution = Some(string);
+            Level::from_map(map)
+        } else {
+            return;
+        };
+
+        let tx = self.conn().unchecked_transaction().unwrap();
+        let collection_id = self.upsert_collection(&collection_name);
+        let level_id = self.upsert_level(level);
+        self.add_level_to_collection(collection_id, level_id, None);
+        if let Some(solution) = solution {
+            self.add_solution(level_id, solution);
         }
+        tx.commit().unwrap();
     }
 
     /// Retrieves an array of all level collections.
@@ -167,20 +175,17 @@ impl Database {
     #[func]
     pub fn get_collection_levels(&self, collection_name: String) -> Vec<VarDictionary> {
         const QUERY_LEVELS: &str = "
-            WITH solved(level_id) AS MATERIALIZED (
-                SELECT DISTINCT level_id FROM tb_solution
-            ),
-            solving(level_id) AS MATERIALIZED (
-                SELECT DISTINCT level_id FROM tb_snapshot WHERE autosave = 1
-            )
             SELECT l.id, l.map_xsb, l.title, l.author, l.comments, l.hash,
-                   solved.level_id IS NOT NULL AS solved,
-                   solving.level_id IS NOT NULL AS solving
+                   EXISTS (
+                       SELECT 1 FROM tb_solution s WHERE s.level_id = l.id
+                   ) AS solved,
+                   EXISTS (
+                       SELECT 1 FROM tb_snapshot sn
+                       WHERE sn.level_id = l.id AND sn.autosave = 1
+                   ) AS solving
             FROM tb_level l
             JOIN tb_collection_level cl ON cl.level_id = l.id
             JOIN tb_collection c ON c.id = cl.collection_id
-            LEFT JOIN solved ON solved.level_id = l.id
-            LEFT JOIN solving ON solving.level_id = l.id
             WHERE c.name = ?
             ORDER BY cl.idx";
         self.conn()
@@ -322,9 +327,7 @@ impl Database {
 
     fn upsert_levels_from_str(&self, levels_xsb: &str, collection_name: &str) {
         let tx = self.conn().unchecked_transaction().unwrap();
-
-        let collection_id = self.upsert_collection(collection_name);
-
+        let mut collection_id = None;
         let mut idx = 0;
         for level in Level::load_from_str(levels_xsb) {
             let Ok(level) = level else {
@@ -332,6 +335,8 @@ impl Database {
                 continue;
             };
 
+            let collection_id =
+                *collection_id.get_or_insert_with(|| self.upsert_collection(collection_name));
             idx += 1;
             let level_id = self.upsert_level(level);
             self.add_level_to_collection(collection_id, level_id, Some(idx));
