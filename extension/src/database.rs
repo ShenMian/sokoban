@@ -245,26 +245,23 @@ impl Database {
     /// Gets the best known solution for a level.
     #[func]
     pub fn get_best_solution(&self, level_id: i64) -> VarDictionary {
-        const QUERY_BEST_MOVE: &str =
-            "SELECT actions_lurd FROM tb_solution WHERE level_id = ? ORDER BY moves LIMIT 1";
-        const QUERY_BEST_PUSH: &str =
-            "SELECT actions_lurd FROM tb_solution WHERE level_id = ? ORDER BY pushes LIMIT 1";
-        let move_lurd = self
+        const QUERY_BEST: &str = "
+            SELECT
+                (SELECT actions_lurd FROM tb_solution WHERE level_id = ?1 ORDER BY moves LIMIT 1) AS move_lurd,
+                (SELECT actions_lurd FROM tb_solution WHERE level_id = ?1 ORDER BY pushes LIMIT 1) AS push_lurd";
+        let (move_lurd, push_lurd) = self
             .conn()
-            .query_row(QUERY_BEST_MOVE, (level_id,), |row| {
-                row.get::<_, String>("actions_lurd")
+            .query_row(QUERY_BEST, (level_id,), |row| {
+                Ok((
+                    row.get::<_, Option<String>>("move_lurd")?,
+                    row.get::<_, Option<String>>("push_lurd")?,
+                ))
             })
-            .unwrap_or_default();
-        let push_lurd = self
-            .conn()
-            .query_row(QUERY_BEST_PUSH, (level_id,), |row| {
-                row.get::<_, String>("actions_lurd")
-            })
-            .unwrap_or_default();
+            .unwrap();
 
         dict! {
-            "move_optimal" => move_lurd,
-            "push_optimal" => push_lurd,
+            "move_optimal" => move_lurd.unwrap_or_default(),
+            "push_optimal" => push_lurd.unwrap_or_default(),
         }
     }
 
