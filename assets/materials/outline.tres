@@ -5,5 +5,6 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_0lybl")
-shader_parameter/color = Color(0, 0, 0, 1)
-shader_parameter/width = 0.0
+shader_parameter/hover_color = Color(1, 0.976, 0.878, 1)
+shader_parameter/selected_color = Color(0.11, 0.8, 1, 1)
+shader_parameter/width_px = 3.0

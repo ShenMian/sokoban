@@ -13,6 +13,8 @@ extends Node
 @export var box_hat_material: StandardMaterial3D
 ## Material of the selection and hover indicators.
 @export var indicator_material: StandardMaterial3D
+## Material of the box hover and selection outline.
+@export var outline_material: ShaderMaterial
 ## Material of an idle waypoint marker.
 @export var waypoint_normal_material: StandardMaterial3D
 ## Material of a hovered waypoint marker.
@@ -41,6 +43,8 @@ const DESERT_OASIS := {
 	"player_body_color": Color("#1A508B"),
 	"player_hat_color": Color("#C4884B"),
 	"indicator_color": Color("#00AFB9"),
+	"outline_hover_color": Color("#FFF9E0"),
+	"outline_selected_color": Color("#1CCBFF"),
 	"waypoint_color": Color("#247BA0"),
 	"path_preview_color": Color("#00E5F2")
 }
@@ -56,6 +60,8 @@ const ARCTIC_LAB := {
 	"player_body_color": Color("#E5BE5E"),
 	"player_hat_color": Color("#2A3546"),
 	"indicator_color": Color("#1D8EC4"),
+	"outline_hover_color": Color("#FFFFFF"),
+	"outline_selected_color": Color("#1D8EC4"),
 	"waypoint_color": Color("#D97A28"),
 	"path_preview_color": Color("#FF4D4D"),
 }
@@ -71,6 +77,8 @@ const OCEAN_DEPTHS := {
 	"player_body_color": Color("#01B7A3"),
 	"player_hat_color": Color("#001A33"),
 	"indicator_color": Color("#FDD017"),
+	"outline_hover_color": Color("#FFF4D6"),
+	"outline_selected_color": Color("#FDD017"),
 	"waypoint_color": Color("#00979a"),
 	"path_preview_color": Color("#00F5D4"),
 }
@@ -95,6 +103,8 @@ func apply(theme: Dictionary) -> void:
 	box_body_material.albedo_texture = _create_texture_from_color(theme.get("player_body_color"))
 	box_hat_material.albedo_texture = _create_texture_from_color(theme.get("player_hat_color"))
 	indicator_material.albedo_texture = _create_texture_from_color(theme.get("indicator_color"))
+	outline_material.set_shader_parameter("hover_color", theme.get("outline_hover_color"))
+	outline_material.set_shader_parameter("selected_color", theme.get("outline_selected_color"))
 	var waypoint_color := Color(theme.get("waypoint_color"), waypoint_alpha)
 	waypoint_normal_material.albedo_color = waypoint_color
 	waypoint_hover_material.albedo_color = waypoint_color.lightened(waypoint_hover_lighten)

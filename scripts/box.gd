@@ -49,6 +49,7 @@ var _duration_multiplier: float = 1.0
 @onready var level_map: LevelMap = $"../.."
 @onready var player: Node3D = $"../../Player"
 @onready var mesh: MeshInstance3D = $Mesh
+@onready var outline: MeshInstance3D = $Mesh/Outline
 @onready var mesh_area: Area3D = $Mesh/Area
 @onready var indicator_area: Area3D = $Indicator/Area
 @onready var hover_indicator: MeshInstance3D = $Indicator/HoverIndicator
@@ -181,6 +182,8 @@ func _on_area_mouse_exited() -> void:
 
 ## Updates the selection and hover indicators.
 func _apply_indicator() -> void:
+	outline.visible = _is_hovered or _is_selected
+	outline.set_instance_shader_parameter(&"selected", _is_selected)
 	select_indicator.visible = _is_selected
 	hover_indicator.visible = _is_hovered and not _is_selected
 
