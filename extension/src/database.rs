@@ -31,10 +31,10 @@ impl Database {
         // Explicitly enable foreign key enforcement, including ON DELETE CASCADE.
         conn.pragma_update(None, "foreign_keys", true)
             .expect("failed to enable foreign keys");
-        if !conn.table_exists(None, "tb_level").unwrap() {
+        self.connection = Some(conn);
+        if !self.conn().table_exists(None, "tb_level").unwrap() {
             self.initialize();
         }
-        self.connection = Some(conn);
     }
 
     /// Checks whether the level table is currently empty.
