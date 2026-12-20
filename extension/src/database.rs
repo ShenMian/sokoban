@@ -291,18 +291,16 @@ impl Database {
             return;
         }
 
-        let tx = self.conn().unchecked_transaction().unwrap();
-        if autosave {
-            let _ = tx.execute(
-                "DELETE FROM tb_snapshot WHERE level_id = ? AND autosave = 1",
-                (level_id,),
-            );
-        }
-        let _ = tx.execute(
-            "INSERT INTO tb_snapshot (level_id, actions_lurd, autosave) VALUES (?, ?, ?)",
-            (level_id, actions_lurd, autosave),
-        );
-        tx.commit().unwrap();
+        const UPSERT_SNAPSHOT: &str = "
+            INSERT INTO tb_snapshot (level_id, actions_lurd, autosave)
+            VALUES (?1, ?2, ?3)
+            ON CONFLICT (level_id) WHERE autosave = 1
+            DO UPDATE SET
+                actions_lurd = excluded.actions_lurd,
+                datetime = CURRENT_TIMESTAMP";
+        let _ = self
+            .conn()
+            .execute(UPSERT_SNAPSHOT, (level_id, actions_lurd, autosave));
     }
 
     /// Retrieves the most recent snapshot for a level.
