@@ -416,8 +416,8 @@ impl Database {
                 id          INTEGER PRIMARY KEY AUTOINCREMENT,
                 name        TEXT NOT NULL UNIQUE,
                 description TEXT,
-                datetime    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-            );";
+                datetime    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            ) STRICT;";
         const CREATE_LEVEL_TABLE: &str = "
             CREATE TABLE IF NOT EXISTS tb_level (
                 id       INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -426,29 +426,28 @@ impl Database {
                 author   TEXT,
                 comments TEXT,
                 hash     INTEGER NOT NULL UNIQUE,
-                datetime DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-            );";
-        const CREATE_LEVEL_INDEX: &str =
-            "CREATE UNIQUE INDEX IF NOT EXISTS ux_level_hash ON tb_level(hash);";
+                datetime TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            ) STRICT;";
         const CREATE_COLLECTION_LEVEL_TABLE: &str = "
             CREATE TABLE IF NOT EXISTS tb_collection_level (
                 collection_id INTEGER,
                 level_id      INTEGER,
-                idx           INTEGER,
+                idx           INTEGER NOT NULL CHECK (idx > 0),
                 PRIMARY KEY (collection_id, level_id),
                 FOREIGN KEY (collection_id) REFERENCES tb_collection(id) ON DELETE CASCADE,
                 FOREIGN KEY (level_id) REFERENCES tb_level(id) ON DELETE CASCADE
-            );";
+            ) STRICT;";
         const CREATE_SOLUTION_TABLE: &str = "
             CREATE TABLE IF NOT EXISTS tb_solution (
                 level_id     INTEGER,
                 actions_lurd TEXT,
                 moves        INTEGER NOT NULL,
                 pushes       INTEGER NOT NULL,
-                datetime     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                datetime     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY (level_id, actions_lurd),
+                CHECK (pushes >= 0 AND pushes <= moves),
                 FOREIGN KEY (level_id) REFERENCES tb_level(id) ON DELETE CASCADE
-            );";
+            ) STRICT;";
         const CREATE_SOLUTION_MOVE_INDEX: &str =
             "CREATE INDEX IF NOT EXISTS ix_solution_level_moves ON tb_solution(level_id, moves);";
         const CREATE_SOLUTION_PUSH_INDEX: &str =
@@ -456,22 +455,25 @@ impl Database {
         const CREATE_SNAPSHOT_TABLE: &str = "
             CREATE TABLE IF NOT EXISTS tb_snapshot (
                 id           INTEGER PRIMARY KEY AUTOINCREMENT,
-                level_id     INTEGER,
-                actions_lurd TEXT,
-                autosave     BOOLEAN NOT NULL,
-                datetime     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                level_id     INTEGER NOT NULL,
+                actions_lurd TEXT NOT NULL,
+                autosave     INTEGER NOT NULL CHECK (autosave IN (0, 1)),
+                datetime     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (level_id) REFERENCES tb_level(id) ON DELETE CASCADE
-            );";
+            ) STRICT;";
+        const CREATE_SNAPSHOT_AUTOSAVE_INDEX: &str = "
+            CREATE UNIQUE INDEX IF NOT EXISTS ux_snapshot_autosave
+            ON tb_snapshot(level_id) WHERE autosave = 1;";
 
         let tx = self.conn().unchecked_transaction().unwrap();
         tx.execute(CREATE_LEVEL_TABLE, ()).unwrap();
-        tx.execute(CREATE_LEVEL_INDEX, ()).unwrap();
         tx.execute(CREATE_COLLECTION_TABLE, ()).unwrap();
         tx.execute(CREATE_COLLECTION_LEVEL_TABLE, ()).unwrap();
         tx.execute(CREATE_SOLUTION_TABLE, ()).unwrap();
         tx.execute(CREATE_SOLUTION_MOVE_INDEX, ()).unwrap();
         tx.execute(CREATE_SOLUTION_PUSH_INDEX, ()).unwrap();
         tx.execute(CREATE_SNAPSHOT_TABLE, ()).unwrap();
+        tx.execute(CREATE_SNAPSHOT_AUTOSAVE_INDEX, ()).unwrap();
         tx.commit().unwrap();
     }
 
