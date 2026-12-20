@@ -245,54 +245,41 @@ impl Database {
     /// Gets the best known solution for a level.
     #[func]
     pub fn get_best_solution(&self, level_id: i64) -> VarDictionary {
-        let optimal_move_lurd = self.query_move_optimal_lurd(level_id).unwrap_or_default();
-        let optimal_push_lurd = self.query_push_optimal_lurd(level_id).unwrap_or_default();
+        const QUERY_BEST_MOVE: &str =
+            "SELECT actions_lurd FROM tb_solution WHERE level_id = ? ORDER BY moves LIMIT 1";
+        const QUERY_BEST_PUSH: &str =
+            "SELECT actions_lurd FROM tb_solution WHERE level_id = ? ORDER BY pushes LIMIT 1";
+        let move_lurd = self
+            .conn()
+            .query_row(QUERY_BEST_MOVE, (level_id,), |row| {
+                row.get::<_, String>("actions_lurd")
+            })
+            .unwrap_or_default();
+        let push_lurd = self
+            .conn()
+            .query_row(QUERY_BEST_PUSH, (level_id,), |row| {
+                row.get::<_, String>("actions_lurd")
+            })
+            .unwrap_or_default();
 
         dict! {
-            "move_optimal" => optimal_move_lurd,
-            "push_optimal" => optimal_push_lurd,
+            "move_optimal" => move_lurd,
+            "push_optimal" => push_lurd,
         }
     }
 
-    /// Saves a solution and updates move/push optimality flags.
+    /// Saves a solution with its move and push counts.
     #[func]
     pub fn add_solution(&self, level_id: i64, actions_lurd: String) {
-        let action = Actions::from_str(&actions_lurd).unwrap();
+        let actions = Actions::from_str(&actions_lurd).unwrap();
+        let moves = actions.moves() as i64;
+        let pushes = actions.shifts() as i64;
 
-        let best_move_count = self
-            .query_move_optimal_lurd(level_id)
-            .map(|l| Actions::from_str(&l).unwrap().moves());
-
-        let best_push_count = self
-            .query_push_optimal_lurd(level_id)
-            .map(|l| Actions::from_str(&l).unwrap().shifts());
-
-        let is_move_optimal = best_move_count.is_none_or(|moves| action.moves() < moves);
-        let is_push_optimal = best_push_count.is_none_or(|pushes| action.shifts() < pushes);
-
-        let tx = self.conn().unchecked_transaction().unwrap();
-
-        if is_move_optimal {
-            let _ = tx.execute(
-                "UPDATE tb_solution SET move_optimal = 0 WHERE level_id = ?",
-                (level_id,),
-            );
-        }
-        if is_push_optimal {
-            let _ = tx.execute(
-                "UPDATE tb_solution SET push_optimal = 0 WHERE level_id = ?",
-                (level_id,),
-            );
-        }
-
-        const UPSERT_SOLUTION: &str = "
-            INSERT OR IGNORE INTO tb_solution (level_id, actions_lurd, move_optimal, push_optimal) VALUES (?, ?, ?, ?)";
-        tx.execute(
-            UPSERT_SOLUTION,
-            (level_id, actions_lurd, is_move_optimal, is_push_optimal),
-        )
-        .unwrap();
-        tx.commit().unwrap();
+        const INSERT_SOLUTION: &str = "
+            INSERT OR IGNORE INTO tb_solution (level_id, actions_lurd, moves, pushes) VALUES (?, ?, ?, ?)";
+        self.conn()
+            .execute(INSERT_SOLUTION, (level_id, actions_lurd, moves, pushes))
+            .unwrap();
     }
 
     /// Saves a snapshot for a level.
@@ -406,26 +393,6 @@ impl Database {
         statement.execute((collection_id, level_id, idx)).unwrap();
     }
 
-    fn query_move_optimal_lurd(&self, level_id: i64) -> Option<String> {
-        const QUERY_MOVE_OPTIMAL: &str =
-            "SELECT actions_lurd FROM tb_solution WHERE level_id = ? AND move_optimal = 1";
-        self.conn()
-            .query_row(QUERY_MOVE_OPTIMAL, (level_id,), |row| {
-                row.get("actions_lurd")
-            })
-            .ok()
-    }
-
-    fn query_push_optimal_lurd(&self, level_id: i64) -> Option<String> {
-        const QUERY_PUSH_OPTIMAL: &str =
-            "SELECT actions_lurd FROM tb_solution WHERE level_id = ? AND push_optimal = 1";
-        self.conn()
-            .query_row(QUERY_PUSH_OPTIMAL, (level_id,), |row| {
-                row.get("actions_lurd")
-            })
-            .ok()
-    }
-
     fn map_level_row(row: &rusqlite::Row) -> rusqlite::Result<VarDictionary> {
         let mut dict = VarDictionary::new();
         dict.set("id", row.get::<_, i64>("id")?);
@@ -476,12 +443,16 @@ impl Database {
             CREATE TABLE IF NOT EXISTS tb_solution (
                 level_id     INTEGER,
                 actions_lurd TEXT,
-                move_optimal BOOLEAN NOT NULL,
-                push_optimal BOOLEAN NOT NULL,
+                moves        INTEGER NOT NULL,
+                pushes       INTEGER NOT NULL,
                 datetime     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY (level_id, actions_lurd),
                 FOREIGN KEY (level_id) REFERENCES tb_level(id) ON DELETE CASCADE
             );";
+        const CREATE_SOLUTION_MOVE_INDEX: &str =
+            "CREATE INDEX IF NOT EXISTS ix_solution_level_moves ON tb_solution(level_id, moves);";
+        const CREATE_SOLUTION_PUSH_INDEX: &str =
+            "CREATE INDEX IF NOT EXISTS ix_solution_level_pushes ON tb_solution(level_id, pushes);";
         const CREATE_SNAPSHOT_TABLE: &str = "
             CREATE TABLE IF NOT EXISTS tb_snapshot (
                 id           INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -498,6 +469,8 @@ impl Database {
         tx.execute(CREATE_COLLECTION_TABLE, ()).unwrap();
         tx.execute(CREATE_COLLECTION_LEVEL_TABLE, ()).unwrap();
         tx.execute(CREATE_SOLUTION_TABLE, ()).unwrap();
+        tx.execute(CREATE_SOLUTION_MOVE_INDEX, ()).unwrap();
+        tx.execute(CREATE_SOLUTION_PUSH_INDEX, ()).unwrap();
         tx.execute(CREATE_SNAPSHOT_TABLE, ()).unwrap();
         tx.commit().unwrap();
     }

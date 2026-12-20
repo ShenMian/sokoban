@@ -38,13 +38,13 @@ flowchart LR
 
 ## Database
 
-| Table Name            | Description                                                                   |
-| --------------------- | ----------------------------------------------------------------------------- |
-| `tb_collection`       | Stores information about level collections                                    |
-| `tb_level`            | Stores level information                                                      |
-| `tb_collection_level` | Stores many-to-many relationships between collections and levels              |
-| `tb_solution`         | Saves the player's solutions for a level (move/push optimal ones are flagged) |
-| `tb_snapshot`         | Saves snapshots of level progress (auto/manual save)                          |
+| Table Name            | Description                                                      |
+| --------------------- | ---------------------------------------------------------------- |
+| `tb_collection`       | Stores information about level collections                       |
+| `tb_level`            | Stores level information                                         |
+| `tb_collection_level` | Stores many-to-many relationships between collections and levels |
+| `tb_solution`         | Saves the player's solutions for a level                         |
+| `tb_snapshot`         | Saves snapshots of level progress (auto/manual save)             |
 
 ```mermaid
 erDiagram
@@ -74,8 +74,8 @@ erDiagram
     tb_solution {
         INTEGER level_id PK, FK "ON DELETE CASCADE"
         TEXT actions_lurd PK
-        BOOLEAN move_optimal "NOT NULL"
-        BOOLEAN push_optimal "NOT NULL"
+        INTEGER moves "NOT NULL"
+        INTEGER pushes "NOT NULL"
         DATETIME datetime "NOT NULL, DEFAULT CURRENT_TIMESTAMP"
     }
 
