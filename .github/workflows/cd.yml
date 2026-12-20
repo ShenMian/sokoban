@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     container:
-      image: barichello/godot-ci:4.7.2
+      image: barichello/godot-ci:4.8
 
     steps:
       - name: Checkout repository
@@ -49,7 +49,7 @@ jobs:
       - name: Setup Godot
         run: |
           mkdir -v -p ~/.local/share/godot/export_templates/
-          mv /root/.local/share/godot/export_templates/4.7.2.stable ~/.local/share/godot/export_templates/4.7.2.stable
+          mv /root/.local/share/godot/export_templates/4.8.stable ~/.local/share/godot/export_templates/4.8.stable
 
       - name: Import resources
         run: godot --headless --import
@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     container:
-      image: barichello/godot-ci:4.7.2
+      image: barichello/godot-ci:4.8
 
     steps:
       - name: Checkout repository
@@ -105,7 +105,7 @@ jobs:
       - name: Setup Godot
         run: |
           mkdir -v -p ~/.local/share/godot/export_templates/
-          mv /root/.local/share/godot/export_templates/4.7.2.stable ~/.local/share/godot/export_templates/4.7.2.stable
+          mv /root/.local/share/godot/export_templates/4.8.stable ~/.local/share/godot/export_templates/4.8.stable
 
       - name: Import resources
         run: godot --headless --import
@@ -132,7 +132,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     container:
-      image: barichello/godot-ci:4.7.2
+      image: barichello/godot-ci:4.8
     permissions:
       contents: read
       pages: write
@@ -184,7 +184,7 @@ jobs:
       - name: Setup Godot
         run: |
           mkdir -v -p ~/.local/share/godot/export_templates/
-          mv /root/.local/share/godot/export_templates/4.7.2.stable ~/.local/share/godot/export_templates/4.7.2.stable
+          mv /root/.local/share/godot/export_templates/4.8.stable ~/.local/share/godot/export_templates/4.8.stable
 
       - name: Import resources
         run: godot --headless --import
@@ -247,7 +247,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     container:
-      image: barichello/godot-ci:4.7.2
+      image: barichello/godot-ci:4.8
 
     steps:
       - name: Checkout repository
@@ -258,6 +258,13 @@ jobs:
 
       - name: Install system dependencies
         run: apt-get update && apt-get install -y build-essential curl unzip
+
+      # Godot 4.8 requires SDK build-tools 36.1.0 and platform android-36; the
+      # image only ships build-tools 33.0.2 and platform android-33.
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "build-tools;36.1.0" "platforms;android-36"
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -290,12 +297,12 @@ jobs:
       - name: Setup Godot
         run: |
           mkdir -v -p ~/.local/share/godot/export_templates/ ~/.config/godot
-          mv /root/.local/share/godot/export_templates/4.7.2.stable ~/.local/share/godot/export_templates/4.7.2.stable
+          mv /root/.local/share/godot/export_templates/4.8.stable ~/.local/share/godot/export_templates/4.8.stable
           # GitHub Actions overrides HOME to /github/home inside container jobs, so
           # the editor settings baked into the image under /root/.config/godot/ are
           # not on Godot's search path. Without this copy Godot cannot find the
           # Android SDK, the JDK or the debug keystore and the export fails.
-          cp /root/.config/godot/editor_settings-4.7.tres ~/.config/godot/editor_settings-4.7.tres
+          cp /root/.config/godot/editor_settings-4.8.tres ~/.config/godot/editor_settings-4.8.tres
 
       - name: Import resources
         run: godot --headless --import
