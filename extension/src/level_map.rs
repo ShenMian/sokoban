@@ -168,13 +168,13 @@ impl LevelMap {
     /// Returns the map dimensions as `(width, height)`.
     #[func]
     pub fn get_dimensions(&self) -> Vector2i {
-        self.map().dimensions().to_gd()
+        self.map().dimensions().to_godot()
     }
 
     /// Returns the player's current grid position.
     #[func]
     pub fn get_player_position(&self) -> Vector2i {
-        self.map().player_position().to_gd()
+        self.map().player_position().to_godot()
     }
 
     /// Returns the direction the player is facing, defaults to `Down`.
@@ -193,7 +193,7 @@ impl LevelMap {
             .box_positions()
             .iter()
             .copied()
-            .map(ToGodot::to_gd)
+            .map(ToGodot::to_godot)
             .collect()
     }
 
@@ -204,7 +204,7 @@ impl LevelMap {
             .goal_positions()
             .iter()
             .copied()
-            .map(ToGodot::to_gd)
+            .map(ToGodot::to_godot)
             .collect()
     }
 
@@ -219,14 +219,14 @@ impl LevelMap {
     pub fn get_pushable_box_positions(&self) -> Vec<Vector2i> {
         path_finding::compute_pushable_boxes(self.map())
             .into_iter()
-            .map(ToGodot::to_gd)
+            .map(ToGodot::to_godot)
             .collect()
     }
 
     /// Returns the LURD sequence needed to push the selected box to `to`.
     #[func]
     pub fn get_box_move_path(&self, to: Vector2i) -> String {
-        let waypoint = self.find_best_waypoint(to.to_point()).unwrap();
+        let waypoint = self.find_best_waypoint(to.to_soukoban()).unwrap();
 
         let start = std::time::Instant::now();
         let box_path = path_finding::construct_box_path(waypoint, &self.waypoints);
@@ -250,10 +250,10 @@ impl LevelMap {
     /// Returns the sequence of tile positions a box traverses when pushed to `to`.
     #[func]
     pub fn get_box_path(&self, to: Vector2i) -> Vec<Vector2i> {
-        let waypoint = self.find_best_waypoint(to.to_point()).unwrap();
+        let waypoint = self.find_best_waypoint(to.to_soukoban()).unwrap();
         path_finding::construct_box_path(waypoint, &self.waypoints)
             .into_iter()
-            .map(ToGodot::to_gd)
+            .map(ToGodot::to_godot)
             .collect()
     }
 
@@ -263,7 +263,7 @@ impl LevelMap {
         let start = std::time::Instant::now();
         let (mut waypoints, costs) = path_finding::compute_box_waypoints(
             self.map(),
-            box_position.to_point(),
+            box_position.to_soukoban(),
             self.pathfinding_strategy.into(),
         );
         let waypoints_duration = start.elapsed();
@@ -275,7 +275,7 @@ impl LevelMap {
         }
 
         let positions: FxHashSet<Vector2i> =
-            waypoints.keys().map(|dp| dp.position.to_gd()).collect();
+            waypoints.keys().map(|dp| dp.position.to_godot()).collect();
         self.waypoints = waypoints;
         self.costs = costs;
 
@@ -341,10 +341,10 @@ impl LevelMap {
             .box_positions
             .iter()
             .copied()
-            .map(ToGodot::to_gd)
+            .map(ToGodot::to_godot)
             .collect();
         boxes.sort_by_key(|position| (position.x, position.y));
-        state.set("player", best.state.player_position.to_gd());
+        state.set("player", best.state.player_position.to_godot());
         state.set("boxes", boxes);
         state
     }
@@ -372,17 +372,19 @@ impl LevelMap {
         let player_position = self.map().player_position();
         self.signals()
             .player_moved()
-            .emit(player_position.to_gd(), new_box_position.is_some());
+            .emit(player_position.to_godot(), new_box_position.is_some());
 
         if let (Some(from), Some(to)) = (box_position, new_box_position) {
-            self.signals().box_moved().emit(from.to_gd(), to.to_gd());
+            self.signals()
+                .box_moved()
+                .emit(from.to_godot(), to.to_godot());
 
             match (
                 self.map()[from].contains(Tiles::Goal),
                 self.map()[to].contains(Tiles::Goal),
             ) {
-                (false, true) => self.signals().box_enter_goal().emit(to.to_gd()),
-                (true, false) => self.signals().box_leave_goal().emit(to.to_gd()),
+                (false, true) => self.signals().box_enter_goal().emit(to.to_godot()),
+                (true, false) => self.signals().box_leave_goal().emit(to.to_godot()),
                 _ => {}
             }
         }
@@ -495,7 +497,7 @@ impl LevelMap {
         let solver = Solver::new(self.map().clone(), strategy.into());
         let mut dict = VarDictionary::new();
         for (position, value) in solver.context().min_costs() {
-            dict.set(position.to_gd(), &value.to_variant());
+            dict.set(position.to_godot(), &value.to_variant());
         }
         dict
     }
@@ -510,7 +512,11 @@ impl LevelMap {
             .tunnels()
             .iter()
             .map(|tunnel| {
-                varray![tunnel.position.to_gd(), Direction::from(tunnel.direction)].to_variant()
+                varray![
+                    tunnel.position.to_godot(),
+                    Direction::from(tunnel.direction)
+                ]
+                .to_variant()
             })
             .collect()
     }
