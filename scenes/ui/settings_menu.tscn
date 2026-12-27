@@ -306,19 +306,23 @@ mouse_filter = 1
 metadata/title = "CHECKERBOARD_SHADING"
 metadata/description = "CHECKERBOARD_TIP"
 
-[node name="HBox" type="HBoxContainer" parent="MarginContainer/VBox/HSplit/Tabs/GAMEPLAY/VBox/CheckerboardPanel" unique_id=178478447]
+[node name="HSplit" type="HBoxContainer" parent="MarginContainer/VBox/HSplit/Tabs/GAMEPLAY/VBox/CheckerboardPanel" unique_id=178478447]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="MarginContainer/VBox/HSplit/Tabs/GAMEPLAY/VBox/CheckerboardPanel/HBox" unique_id=24617999]
+[node name="Label" type="Label" parent="MarginContainer/VBox/HSplit/Tabs/GAMEPLAY/VBox/CheckerboardPanel/HSplit" unique_id=24617999]
 layout_mode = 2
-mouse_filter = 1
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 6.0
 text = "CHECKERBOARD_SHADING"
 
-[node name="CheckButton" type="CheckButton" parent="MarginContainer/VBox/HSplit/Tabs/GAMEPLAY/VBox/CheckerboardPanel/HBox" unique_id=92078993]
+[node name="SliderBar" parent="MarginContainer/VBox/HSplit/Tabs/GAMEPLAY/VBox/CheckerboardPanel/HSplit" unique_id=92078993 instance=ExtResource("6_prcnt")]
+custom_minimum_size = Vector2(100, 20)
 layout_mode = 2
-size_flags_horizontal = 10
-script = ExtResource("6_jrqig")
-metadata/_custom_type_script = "uid://bc8nqwx2f77uu"
+size_flags_horizontal = 3
+size_flags_vertical = 4
+size_flags_stretch_ratio = 4.0
+max_value = 1.0
+step = 0.01
 
 [node name="ASSISTS" type="ScrollContainer" parent="MarginContainer/VBox/HSplit/Tabs" unique_id=1536049610]
 visible = false

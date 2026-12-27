@@ -5,7 +5,7 @@ extends SettingsTab
 @onready var pathfinding_strategy: OptionButton = $VBox/PathfindingStrategyPanel/HBox/OptionButton
 @onready var map_theme: OptionButton = $VBox/ThemePanel/HBox/OptionButton
 @onready var view_2d: SwitchFx = $"VBox/2dViewPanel/HBox/CheckButton"
-@onready var checkerboard: SwitchFx = $VBox/CheckerboardPanel/HBox/CheckButton
+@onready var checkerboard: SliderBar = $VBox/CheckerboardPanel/HSplit/SliderBar
 
 const SECTION_NAME := "gameplay"
 const LOCALES: Array[String] = ["en", "zh"]
@@ -15,7 +15,7 @@ func _ready() -> void:
 	language.item_selected.connect(_on_language_selected)
 	animation_speed.item_selected.connect(_on_animation_speed_selected)
 	view_2d.toggled.connect(_on_2d_view_toggled)
-	checkerboard.toggled.connect(_on_checkerboard_toggled)
+	checkerboard.value_changed.connect(_on_checkerboard_changed)
 	pathfinding_strategy.item_selected.connect(_on_pathfinding_strategy_selected)
 	map_theme.item_selected.connect(_on_theme_selected)
 
@@ -39,8 +39,8 @@ func apply_settings() -> void:
 	view_2d.button_pressed = Settings.get_value(SECTION_NAME, "2d_view")
 	view_2d.toggled.emit(view_2d.button_pressed)
 
-	checkerboard.button_pressed = Settings.get_value(SECTION_NAME, "checkerboard")
-	checkerboard.toggled.emit(checkerboard.button_pressed)
+	checkerboard.value = Settings.get_value(SECTION_NAME, "checkerboard")
+	checkerboard.value_changed.emit(checkerboard.value)
 
 
 ## Restores the default gameplay settings and reloads the controls.
@@ -71,5 +71,5 @@ func _on_2d_view_toggled(toggled_on: bool) -> void:
 	Settings.set_and_save_value(SECTION_NAME, "2d_view", toggled_on)
 
 
-func _on_checkerboard_toggled(toggled_on: bool) -> void:
-	Settings.set_and_save_value(SECTION_NAME, "checkerboard", toggled_on)
+func _on_checkerboard_changed(value: float) -> void:
+	Settings.set_and_save_value(SECTION_NAME, "checkerboard", value)

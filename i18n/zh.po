@@ -138,7 +138,7 @@ msgid "CHECKERBOARD_SHADING"
 msgstr "棋盘纹"
 
 msgid "CHECKERBOARD_TIP"
-msgstr "以棋盘格样式给地砖上色"
+msgstr "调整棋盘格地砖的着色强度"
 
 # Assists
 

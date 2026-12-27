@@ -138,7 +138,7 @@ msgid "CHECKERBOARD_SHADING"
 msgstr "Checkerboard Shading"
 
 msgid "CHECKERBOARD_TIP"
-msgstr "Toggle to color floor tiles in a checkerboard pattern"
+msgstr "Adjust how strongly floor tiles are shaded in a checkerboard pattern"
 
 # Assists
 

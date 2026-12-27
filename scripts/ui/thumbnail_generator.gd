@@ -21,7 +21,7 @@ func _ready() -> void:
 	else:
 		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 
-	MapTheme.set_checkerboard(false)
+	MapTheme.set_checkerboard(0.0)
 	MapTheme.apply_theme_for_variants(level_map)
 
 

@@ -14,7 +14,7 @@ var _default_config = {
 		"pathfinding_strategy": E.Strategy.PUSH_OPTIMAL,
 		"theme": 0,
 		"2d_view": false,
-		"checkerboard": true,
+		"checkerboard": 0.15,
 	},
 	"assists": {
 		"dead_position_hint": true,
@@ -131,8 +131,14 @@ func save_bindings() -> void:
 		printerr("failed to save bindings: ", error_string(error))
 
 
-## Renames assist keys so configs from older versions stay valid.
+## Migrates configs from older versions.
 func _migrate_config() -> void:
+	if _config.has_section_key("gameplay", "checkerboard"):
+		var checkerboard: Variant = _config.get_value("gameplay", "checkerboard")
+		if typeof(checkerboard) == TYPE_BOOL:
+			_config.set_value("gameplay", "checkerboard", 0.15 if checkerboard else 0.0)
+			_config.save(CONFIG_PATH)
+
 	if not _config.has_section("assists"):
 		return
 	if _config.has_section_key("assists", "dead_position_hint"):
