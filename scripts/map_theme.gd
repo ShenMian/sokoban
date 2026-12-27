@@ -5,6 +5,8 @@ extends Node
 @export var floor_material: ShaderMaterial
 ## Material of deadlock floor tiles.
 @export var deadlock_floor_material: ShaderMaterial
+## Material of the walls.
+@export var wall_material: ShaderMaterial
 ## Material of the box outer frame.
 @export var box_outer_frame_material: StandardMaterial3D
 ## Material of the box diagonal bars.
@@ -33,7 +35,6 @@ extends Node
 @export var waypoint_hover_lighten := 0.7
 
 var floor_color: Color
-var wall_color: Color
 var goal_color: Color
 
 const DESERT := {
@@ -156,8 +157,8 @@ func _ready() -> void:
 ## Applies the given theme colors to the scene materials.
 func apply(theme: Dictionary) -> void:
 	RenderingServer.set_default_clear_color(theme.get("background_color"))
+	wall_material.set_shader_parameter("wall_color", theme.get("wall_color"))
 	floor_color = theme.get("floor_color")
-	wall_color = theme.get("wall_color")
 	goal_color = theme.get("goal_color")
 	box_outer_frame_material.albedo_color = theme.get("box_outer_frame_color")
 	box_diagonal_bar_material.albedo_color = theme.get("box_diagonal_bar_color")
@@ -194,7 +195,7 @@ func apply_theme_for_variants(map: LevelMap) -> void:
 	map.floor_dark_item_id = set_material_for_variant(library, "floor_dark", floor_material)
 	map.deadlock_item_id = set_material_for_variant(library, "floor_deadlock", deadlock_floor_material)
 	map.deadlock_dark_item_id = set_material_for_variant(library, "floor_deadlock_dark", deadlock_floor_material)
-	map.wall_item_id = set_color_for_variant(library, "wall", wall_color)
+	map.wall_item_id = set_material_for_variant(library, "wall", wall_material)
 	map.goal_item_id = set_color_for_variant(library, "goal", goal_color)
 
 

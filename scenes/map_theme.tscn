@@ -12,6 +12,7 @@
 [ext_resource type="Material" uid="uid://bjmab2ru3iajr" path="res://assets/materials/waypoint_hover_material.tres" id="9_iy2s8"]
 [ext_resource type="Material" uid="uid://bn32ss0n1cf7v" path="res://assets/materials/outline.tres" id="10_3o8nh"]
 [ext_resource type="Shader" uid="uid://dqspv7rdmv2f8" path="res://assets/shaders/floor.gdshader" id="11_floor"]
+[ext_resource type="Shader" uid="uid://bua7hjgrigoes" path="res://assets/shaders/wall.gdshader" id="12_wall"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
 render_priority = 0
@@ -27,10 +28,14 @@ shader_parameter/light_color = Color(0, 0, 0, 1)
 shader_parameter/dark_color = Color(0, 0, 0, 1)
 shader_parameter/checkerboard = true
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
+shader = ExtResource("12_wall")
+
 [node name="Theme" type="Node" unique_id=769340137]
 script = ExtResource("1_q3ysb")
 floor_material = SubResource("ShaderMaterial_floor")
 deadlock_floor_material = SubResource("ShaderMaterial_floor_deadlock")
+wall_material = SubResource("ShaderMaterial_wall")
 box_outer_frame_material = ExtResource("2_nrvmm")
 box_diagonal_bar_material = ExtResource("3_xeb01")
 box_inner_fill_material = ExtResource("4_gnt38")
