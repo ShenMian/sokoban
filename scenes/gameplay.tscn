@@ -75,7 +75,7 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 3.94
 fov = 60.0
 script = ExtResource("3_l1v76")
 
-[node name="Daylight" parent="." instance=ExtResource("15_daylight")]
+[node name="Daylight" parent="." unique_id=569071322 instance=ExtResource("15_daylight")]
 
 [node name="HudLayer" type="CanvasLayer" parent="." unique_id=1118850135]
 
