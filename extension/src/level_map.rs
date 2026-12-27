@@ -24,13 +24,7 @@ struct LevelMap {
     level: Level,
 
     #[export]
-    checkerboard_shading: bool,
-
-    #[export]
     dead_position_hint: bool,
-
-    #[export]
-    deadlock_tint: Color,
 
     #[export]
     pathfinding_strategy: Strategy,
@@ -42,11 +36,7 @@ struct LevelMap {
     #[export]
     goal_item_id: i32,
     #[export]
-    floor_dark_item_id: i32,
-    #[export]
     deadlock_item_id: i32,
-    #[export]
-    deadlock_dark_item_id: i32,
 
     waypoints: FxHashMap<DirectedPosition, DirectedPosition>,
     costs: FxHashMap<DirectedPosition, i32>,
@@ -61,13 +51,9 @@ impl IGridMap for LevelMap {
     fn init(base: Base<GridMap>) -> Self {
         let level = Level::from_map(Map::with_actions(&Actions::from_str("R").unwrap()).unwrap());
         Self {
-            checkerboard_shading: true,
             dead_position_hint: true,
-            deadlock_tint: Color::from_rgb(0.5, 0.5, 0.5),
             pathfinding_strategy: Strategy::default(),
-            floor_dark_item_id: GridMap::INVALID_CELL_ITEM,
             deadlock_item_id: GridMap::INVALID_CELL_ITEM,
-            deadlock_dark_item_id: GridMap::INVALID_CELL_ITEM,
             floor_item_id: GridMap::INVALID_CELL_ITEM,
             wall_item_id: GridMap::INVALID_CELL_ITEM,
             goal_item_id: GridMap::INVALID_CELL_ITEM,
@@ -538,14 +524,10 @@ impl LevelMap {
                 let tiles = self.map()[position];
 
                 if tiles.contains(Tiles::Floor) {
-                    let is_dark = self.checkerboard_shading && (x + y) % 2 == 1;
-                    let is_dead_position =
-                        self.dead_position_hint && dead_positions.contains(&position);
-                    let item_id = match (is_dead_position, is_dark) {
-                        (false, false) => self.floor_item_id,
-                        (false, true) => self.floor_dark_item_id,
-                        (true, false) => self.deadlock_item_id,
-                        (true, true) => self.deadlock_dark_item_id,
+                    let item_id = if self.dead_position_hint && dead_positions.contains(&position) {
+                        self.deadlock_item_id
+                    } else {
+                        self.floor_item_id
                     };
                     self.base_mut()
                         .set_cell_item(Vector3i::new(x, -1, y), item_id);

@@ -56,7 +56,7 @@ func _ready() -> void:
 	waypoints.waypoint_hovered.connect(path_preview.show_path)
 	waypoints.waypoint_unhovered.connect(path_preview.clear)
 
-	checkerboard_shading = Settings.get_value("gameplay", "checkerboard")
+	MapTheme.set_checkerboard(Settings.get_value("gameplay", "checkerboard"))
 	MapTheme.apply_theme_for_variants(self)
 
 	assert(SceneTransition.get_level_id() != null)
@@ -237,7 +237,6 @@ func _on_setting_changed(section: String, key: String, value: Variant) -> void:
 			MapTheme.apply_theme_for_variants(self)
 			rebuild()
 		elif key == "checkerboard":
-			checkerboard_shading = value
 			MapTheme.set_checkerboard(value)
 	elif section == "assists":
 		if key == "dead_position_hint":

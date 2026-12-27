@@ -101,25 +101,6 @@ _surfaces = [{
 }]
 shadow_mesh = SubResource("ArrayMesh_k805d")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor_dark"]
-albedo_color = Color(0.81, 0.7766667, 0.7, 1)
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_floor_dark"]
-resource_name = "floor_dark"
-_surfaces = [{
-"aabb": AABB(-0.5, 0, -0.5, 1, 1e-05, 1),
-"attribute_data": PackedByteArray("/3eY+f93mPn/d5j5/3eY+f93mPn/d5j5/3eY+f93y+z/d8vs/3fL7P93y+z/d8vs/3fL7P93y+w="),
-"format": 34896613399,
-"index_count": 24,
-"index_data": PackedByteArray("AAABAAIAAgADAAAAAAAEAAUABQAGAAAABwAIAAkACQAKAAcACwAKAAwADAANAAsA"),
-"material": SubResource("StandardMaterial3D_floor_dark"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 14,
-"vertex_data": PackedByteArray("/38AAP9//////wAA/3//////AAD//////38AAP////8AAAAA/3///wAAAAAAAP///38AAAAA////fwAAAAD/////AAAAAP////8AAP9/////fwAA/3///wAAAAD/f////38AAP////8AAAAA//////9//7//f/+//3//v/9//7//f/+//3//v/9//7//f/+//3//v/9//7//f/+//3//v/9//7//f/+/")
-}]
-shadow_mesh = SubResource("ArrayMesh_cxakb")
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor_deadlock"]
 albedo_color = Color(0.4764706, 0.4568627, 0.4117647, 1)
 
@@ -139,25 +120,6 @@ _surfaces = [{
 }]
 shadow_mesh = SubResource("ArrayMesh_cxakb")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor_deadlock_dark"]
-albedo_color = Color(0.405, 0.3883333, 0.35, 1)
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_floor_deadlock_dark"]
-resource_name = "floor_deadlock_dark"
-_surfaces = [{
-"aabb": AABB(-0.5, 0, -0.5, 1, 1e-05, 1),
-"attribute_data": PackedByteArray("/3eY+f93mPn/d5j5/3eY+f93mPn/d5j5/3eY+f93y+z/d8vs/3fL7P93y+z/d8vs/3fL7P93y+w="),
-"format": 34896613399,
-"index_count": 24,
-"index_data": PackedByteArray("AAABAAIAAgADAAAAAAAEAAUABQAGAAAABwAIAAkACQAKAAcACwAKAAwADAANAAsA"),
-"material": SubResource("StandardMaterial3D_floor_deadlock_dark"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 14,
-"vertex_data": PackedByteArray("/38AAP9//////wAA/3//////AAD//////38AAP////8AAAAA/3///wAAAAAAAP///38AAAAA////fwAAAAD/////AAAAAP////8AAP9/////fwAA/3///wAAAAD/f////38AAP////8AAAAA//////9//7//f/+//3//v/9//7//f/+//3//v/9//7//f/+//3//v/9//7//f/+//3//v/9//7//f/+/")
-}]
-shadow_mesh = SubResource("ArrayMesh_cxakb")
-
 [resource]
 item/3/name = "floor"
 item/3/mesh = SubResource("ArrayMesh_theme_floor")
@@ -170,15 +132,7 @@ item/5/name = "goal"
 item/5/mesh = SubResource("ArrayMesh_theme_goal")
 item/5/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.499, 0)
 item/5/mesh_cast_shadow = 0
-item/6/name = "floor_dark"
-item/6/mesh = SubResource("ArrayMesh_floor_dark")
+item/6/name = "floor_deadlock"
+item/6/mesh = SubResource("ArrayMesh_floor_deadlock")
 item/6/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 item/6/mesh_cast_shadow = 0
-item/7/name = "floor_deadlock"
-item/7/mesh = SubResource("ArrayMesh_floor_deadlock")
-item/7/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-item/7/mesh_cast_shadow = 0
-item/8/name = "floor_deadlock_dark"
-item/8/mesh = SubResource("ArrayMesh_floor_deadlock_dark")
-item/8/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-item/8/mesh_cast_shadow = 0

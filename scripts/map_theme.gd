@@ -29,6 +29,8 @@ extends Node
 @export var path_preview_material: StandardMaterial3D
 
 @export_group("", "")
+## How strongly deadlock floor tiles are tinted.
+@export_range(0.0, 1.0) var deadlock_tint := 0.5
 ## Opacity of waypoint markers.
 @export var waypoint_alpha := 0.5
 ## How much a hovered waypoint is lightened.
@@ -188,15 +190,12 @@ func apply_theme_for_variants(map: LevelMap) -> void:
 		return
 
 	set_floor_colors(floor_material, floor_color)
-	set_floor_colors(deadlock_floor_material, floor_color * map.deadlock_tint)
-	set_checkerboard(map.checkerboard_shading)
+	set_floor_colors(deadlock_floor_material, floor_color * Color(deadlock_tint, deadlock_tint, deadlock_tint))
 
 	var library: MeshLibrary = map.mesh_library
 	assert(library != null)
 	map.floor_item_id = set_material_for_variant(library, "floor", floor_material)
-	map.floor_dark_item_id = set_material_for_variant(library, "floor_dark", floor_material)
 	map.deadlock_item_id = set_material_for_variant(library, "floor_deadlock", deadlock_floor_material)
-	map.deadlock_dark_item_id = set_material_for_variant(library, "floor_deadlock_dark", deadlock_floor_material)
 	map.wall_item_id = set_material_for_variant(library, "wall", wall_material)
 	map.goal_item_id = set_color_for_variant(library, "goal", goal_color)
 
