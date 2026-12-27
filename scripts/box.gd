@@ -130,8 +130,9 @@ func _on_setting_changed(section: String, key: String, value: Variant):
 	if section == "gameplay":
 		if key == "theme":
 			for i in mesh.mesh.get_surface_count():
+				var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
 				var material := mesh.get_surface_override_material(i) as StandardMaterial3D
-				material.albedo_texture = mesh.mesh.surface_get_material(i).albedo_texture
+				material.albedo_color = source.albedo_color.darkened(0.5) if disabled else source.albedo_color
 		elif key == "animation_speed":
 			match value:
 				E.AnimationSpeed.SLOW:
@@ -206,11 +207,11 @@ func _stop_indicator_tween() -> void:
 
 ## Tints the box to reflect its disabled state.
 func _apply_disabled() -> void:
-	var target_albedo := Color.WHITE.darkened(0.5) if disabled else Color.WHITE
 	var tween := create_tween().set_parallel(true)
-	tween.tween_property(mesh, "surface_material_override/0:albedo_color", target_albedo, 0.2)
-	tween.tween_property(mesh, "surface_material_override/1:albedo_color", target_albedo, 0.2)
-	tween.tween_property(mesh, "surface_material_override/2:albedo_color", target_albedo, 0.2)
+	for i in mesh.mesh.get_surface_count():
+		var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
+		var target_albedo := source.albedo_color.darkened(0.5) if disabled else source.albedo_color
+		tween.tween_property(mesh, "surface_material_override/%d:albedo_color" % i, target_albedo, 0.2)
 
 
 ## Enables or disables mouse picking for the box.

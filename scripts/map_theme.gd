@@ -101,12 +101,12 @@ func apply(theme: Dictionary) -> void:
 	floor_color = theme.get("floor_color")
 	wall_color = theme.get("wall_color")
 	goal_color = theme.get("goal_color")
-	box_outer_frame_material.albedo_texture = _create_texture_from_color(theme.get("box_outer_frame_color"))
-	box_diagonal_bar_material.albedo_texture = _create_texture_from_color(theme.get("box_diagonal_bar_color"))
-	box_inner_fill_material.albedo_texture = _create_texture_from_color(theme.get("box_inner_fill_color"))
-	box_body_material.albedo_texture = _create_texture_from_color(theme.get("player_body_color"))
-	box_hat_material.albedo_texture = _create_texture_from_color(theme.get("player_hat_color"))
-	indicator_material.albedo_texture = _create_texture_from_color(theme.get("indicator_color"))
+	box_outer_frame_material.albedo_color = theme.get("box_outer_frame_color")
+	box_diagonal_bar_material.albedo_color = theme.get("box_diagonal_bar_color")
+	box_inner_fill_material.albedo_color = theme.get("box_inner_fill_color")
+	box_body_material.albedo_color = theme.get("player_body_color")
+	box_hat_material.albedo_color = theme.get("player_hat_color")
+	indicator_material.albedo_color = theme.get("indicator_color")
 	outline_material.set_shader_parameter("hover_color", theme.get("outline_hover_color"))
 	outline_material.set_shader_parameter("selected_color", theme.get("outline_selected_color"))
 	var waypoint_color := Color(theme.get("waypoint_color"), waypoint_alpha)
@@ -115,14 +115,7 @@ func apply(theme: Dictionary) -> void:
 	path_preview_material.albedo_color = theme.get("path_preview_color")
 
 
-## Returns a 1×1 texture filled with the given color.
-func _create_texture_from_color(color: Color) -> Texture2D:
-	var image := Image.create(1, 1, false, Image.FORMAT_RGBA8)
-	image.fill(color)
-	return ImageTexture.create_from_image(image)
-
-
-func _on_setting_changed(section: String, key: String, value: Variant):
+func _on_setting_changed(section: String, key: String, value: Variant) -> void:
 	if section == "gameplay" and key == "theme":
 		assert(0 <= value && value < THEMES.size())
 		apply(THEMES[value])
