@@ -17,7 +17,7 @@ var zoom_factor: float:
 		# Keep orthographic shadow cascades close to the board.
 		far = maxf(100.0, maxf(position.y, target_position.y) + 2.0)
 
-var min_zoom_factor: float = 2.0
+var min_zoom_factor: float = 5.0
 var max_zoom_factor: float = INF
 
 var target_position: Vector3
