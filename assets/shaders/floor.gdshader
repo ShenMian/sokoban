@@ -1,8 +1,7 @@
 shader_type spatial;
 
-uniform vec3 light_color : source_color;
-uniform vec3 dark_color : source_color;
-uniform bool checkerboard = true;
+uniform vec3 base_color : source_color;
+uniform float checkerboard = 0.15;
 
 varying float cell_parity;
 
@@ -12,6 +11,6 @@ void vertex() {
 }
 
 void fragment() {
-	bool is_dark_cell = cell_parity > 0.5;
-	ALBEDO = checkerboard && is_dark_cell ? dark_color : light_color;
+	float shade = 1.0 - checkerboard * cell_parity;
+	ALBEDO = base_color * pow(shade, 2.2);
 }

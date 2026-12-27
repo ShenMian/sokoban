@@ -17,19 +17,19 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
 render_priority = 0
 shader = ExtResource("11_floor")
-shader_parameter/light_color = Color(0, 0, 0, 1)
-shader_parameter/dark_color = Color(0, 0, 0, 1)
-shader_parameter/checkerboard = true
+shader_parameter/base_color = Color(0, 0, 0, 1)
+shader_parameter/checkerboard = 0.15
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_floor_deadlock"]
 render_priority = 0
 shader = ExtResource("11_floor")
-shader_parameter/light_color = Color(0, 0, 0, 1)
-shader_parameter/dark_color = Color(0, 0, 0, 1)
-shader_parameter/checkerboard = true
+shader_parameter/base_color = Color(0, 0, 0, 1)
+shader_parameter/checkerboard = 0.15
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
+render_priority = 0
 shader = ExtResource("12_wall")
+shader_parameter/wall_color = Color(0, 0, 0, 1)
 
 [node name="Theme" type="Node" unique_id=769340137]
 script = ExtResource("1_q3ysb")

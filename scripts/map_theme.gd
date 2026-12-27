@@ -37,6 +37,8 @@ extends Node
 var floor_color: Color
 var goal_color: Color
 
+const CHECKERBOARD_SHADE := 0.15
+
 const DESERT := {
 	"background_color": Color("#3E2B1D"),
 	"floor_color": Color("#F3E9D2"),
@@ -201,14 +203,14 @@ func apply_theme_for_variants(map: LevelMap) -> void:
 
 ## Applies the checkerboard toggle to floor materials.
 func set_checkerboard(enabled: bool) -> void:
-	floor_material.set_shader_parameter(&"checkerboard", enabled)
-	deadlock_floor_material.set_shader_parameter(&"checkerboard", enabled)
+	var shade := CHECKERBOARD_SHADE if enabled else 0.0
+	floor_material.set_shader_parameter(&"checkerboard", shade)
+	deadlock_floor_material.set_shader_parameter(&"checkerboard", shade)
 
 
-## Sets the light and dark colors of the given floor material.
+## Sets the base color of the given floor material.
 func set_floor_colors(material: ShaderMaterial, color: Color) -> void:
-	material.set_shader_parameter(&"light_color", color)
-	material.set_shader_parameter(&"dark_color", color.darkened(0.15))
+	material.set_shader_parameter(&"base_color", color)
 
 
 ## Sets the variant's material and returns its item id.
