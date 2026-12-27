@@ -1,6 +1,10 @@
 extends Node
 
 @export_group("Materials")
+## Material of normal floor tiles.
+@export var floor_material: ShaderMaterial
+## Material of deadlock floor tiles.
+@export var deadlock_floor_material: ShaderMaterial
 ## Material of the box outer frame.
 @export var box_outer_frame_material: StandardMaterial3D
 ## Material of the box diagonal bars.
@@ -128,17 +132,42 @@ func _on_setting_changed(section: String, key: String, value: Variant):
 func apply_theme_for_variants(map: LevelMap) -> void:
 	if not map.is_inside_tree():
 		return
+
+	set_floor_colors(floor_material, floor_color)
+	set_floor_colors(deadlock_floor_material, floor_color * map.deadlock_tint)
+	set_checkerboard(map.checkerboard_shading)
+
 	var library: MeshLibrary = map.mesh_library
 	assert(library != null)
-	map.floor_item_id = set_color_for_variant(library, "floor", floor_color)
+	map.floor_item_id = set_material_for_variant(library, "floor", floor_material)
+	map.floor_dark_item_id = set_material_for_variant(library, "floor_dark", floor_material)
+	map.deadlock_item_id = set_material_for_variant(library, "floor_deadlock", deadlock_floor_material)
+	map.deadlock_dark_item_id = set_material_for_variant(library, "floor_deadlock_dark", deadlock_floor_material)
 	map.wall_item_id = set_color_for_variant(library, "wall", wall_color)
 	map.goal_item_id = set_color_for_variant(library, "goal", goal_color)
-	map.floor_dark_item_id = set_color_for_variant(library, "floor_dark", floor_color.darkened(0.15))
-	map.deadlock_item_id = set_color_for_variant(library, "floor_deadlock", floor_color * map.deadlock_tint)
-	map.deadlock_dark_item_id = set_color_for_variant(library, "floor_deadlock_dark", floor_color.darkened(0.15) * map.deadlock_tint)
 
 
-## Sets the variant material and returns its item id.
+## Applies the checkerboard toggle to floor materials.
+func set_checkerboard(enabled: bool) -> void:
+	floor_material.set_shader_parameter(&"checkerboard", enabled)
+	deadlock_floor_material.set_shader_parameter(&"checkerboard", enabled)
+
+
+## Sets the light and dark colors of the given floor material.
+func set_floor_colors(material: ShaderMaterial, color: Color) -> void:
+	material.set_shader_parameter(&"light_color", color)
+	material.set_shader_parameter(&"dark_color", color.darkened(0.15))
+
+
+## Sets the variant's material and returns its item id.
+func set_material_for_variant(library: MeshLibrary, variant_name: String, material: Material) -> int:
+	var item_id := library.find_item_by_name(variant_name)
+	assert(item_id != -1)
+	library.get_item_mesh(item_id).surface_set_material(0, material)
+	return item_id
+
+
+## Sets the variant's albedo color and returns its item id.
 func set_color_for_variant(library: MeshLibrary, variant_name: String, color: Color) -> int:
 	var item_id := library.find_item_by_name(variant_name)
 	assert(item_id != -1)
