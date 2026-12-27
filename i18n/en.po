@@ -113,14 +113,23 @@ msgstr "Theme"
 msgid "THEME_TIP"
 msgstr "Select the level's color theme"
 
-msgid "DESERT_OASIS"
-msgstr "Desert Oasis"
+msgid "DESERT"
+msgstr "Desert"
 
-msgid "ARCTIC_LAB"
-msgstr "Arctic Lab"
+msgid "FOREST"
+msgstr "Forest"
 
-msgid "OCEAN_DEPTHS"
-msgstr "Ocean Depths"
+msgid "SWAMP"
+msgstr "Swamp"
+
+msgid "SNOW"
+msgstr "Snow"
+
+msgid "INDUSTRIAL"
+msgstr "Industrial"
+
+msgid "VOLCANO"
+msgstr "Volcano"
 
 msgid "2D_VIEW"
 msgstr "2D View"

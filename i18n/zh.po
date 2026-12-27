@@ -113,14 +113,23 @@ msgstr "主题"
 msgid "THEME_TIP"
 msgstr "选择关卡的配色主题"
 
-msgid "DESERT_OASIS"
-msgstr "沙漠绿洲"
+msgid "DESERT"
+msgstr "沙漠"
 
-msgid "ARCTIC_LAB"
-msgstr "极地实验室"
+msgid "FOREST"
+msgstr "森林"
 
-msgid "OCEAN_DEPTHS"
-msgstr "深海探险"
+msgid "SWAMP"
+msgstr "沼泽"
+
+msgid "SNOW"
+msgstr "雪地"
+
+msgid "INDUSTRIAL"
+msgstr "工业区"
+
+msgid "VOLCANO"
+msgstr "火山"
 
 msgid "2D_VIEW"
 msgstr "2D 视角"

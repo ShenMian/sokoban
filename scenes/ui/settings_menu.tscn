@@ -262,13 +262,19 @@ text = "THEME"
 [node name="OptionButton" type="OptionButton" parent="MarginContainer/VBox/HSplit/Tabs/GAMEPLAY/VBox/ThemePanel/HBox" unique_id=876287738]
 layout_mode = 2
 size_flags_horizontal = 10
-item_count = 3
-popup/item_0/text = "DESERT_OASIS"
+item_count = 6
+popup/item_0/text = "DESERT"
 popup/item_0/id = 0
-popup/item_1/text = "ARCTIC_LAB"
+popup/item_1/text = "FOREST"
 popup/item_1/id = 1
-popup/item_2/text = "OCEAN_DEPTHS"
+popup/item_2/text = "SWAMP"
 popup/item_2/id = 2
+popup/item_3/text = "SNOW"
+popup/item_3/id = 3
+popup/item_4/text = "INDUSTRIAL"
+popup/item_4/id = 4
+popup/item_5/text = "VOLCANO"
+popup/item_5/id = 5
 
 [node name="2dViewPanel" type="PanelContainer" parent="MarginContainer/VBox/HSplit/Tabs/GAMEPLAY/VBox" unique_id=781885491]
 custom_minimum_size = Vector2(0, 40)
