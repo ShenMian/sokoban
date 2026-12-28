@@ -63,11 +63,13 @@ func _notification(what):
 
 
 func _on_request_next_level() -> void:
+	level_map.stop_solver()
 	_auto_save()
 	SceneTransition.load_next_level()
 
 
 func _on_request_previous_level() -> void:
+	level_map.stop_solver()
 	_auto_save()
 	SceneTransition.load_previous_level()
 
@@ -78,6 +80,7 @@ func _on_undo_all() -> void:
 
 
 func _on_request_menu() -> void:
+	level_map.stop_solver()
 	_auto_save()
 	SceneTransition.load_main_menu()
 

@@ -25,6 +25,8 @@ pub struct SolverWorker {
     stats: SearchStats,
     /// Best state of the running or last search.
     best: BestState,
+    /// Flag indicating that cancellation was requested for the current run.
+    cancelled: Arc<AtomicBool>,
     /// Flag indicating that the solver thread has finished.
     done: Arc<AtomicBool>,
     /// Handle to the solver thread.
@@ -39,6 +41,7 @@ impl SolverWorker {
             result: Arc::new(Mutex::new(None)),
             stats: SearchStats::new(),
             best: BestState::new(),
+            cancelled: Arc::new(AtomicBool::new(false)),
             done: Arc::new(AtomicBool::new(false)),
             handle: None,
         }
@@ -50,6 +53,8 @@ impl SolverWorker {
 
         let result_slot = Arc::clone(&self.result);
         let done_flag = Arc::clone(&self.done);
+        let cancelled = Arc::new(AtomicBool::new(false));
+        self.cancelled = Arc::clone(&cancelled);
 
         done_flag.store(false, Ordering::Release);
         *result_slot.lock().unwrap() = None;
@@ -66,7 +71,11 @@ impl SolverWorker {
             .name("solver".into())
             .stack_size(SOLVER_STACK_SIZE)
             .spawn(move || {
-                let result = solver.search_with_observer(algorithm.into(), &mut (stats, best));
+                let result = if cancelled.load(Ordering::Acquire) {
+                    Err(SearchError::Interrupted)
+                } else {
+                    solver.search_with_observer(algorithm.into(), &mut (stats, best))
+                };
                 *result_slot.lock().unwrap() = Some(result);
                 done_flag.store(true, Ordering::Release);
             })
@@ -105,6 +114,7 @@ impl SolverWorker {
     ///
     /// The interrupted result is left in place for [`Self::poll`] to report.
     pub fn cancel(&mut self) {
+        self.cancelled.store(true, Ordering::Release);
         if let Some(solver) = self.solver.take() {
             solver.request_stop();
         }
@@ -112,5 +122,11 @@ impl SolverWorker {
             // Wait for the solver thread to exit.
             let _ = handle.join();
         }
+    }
+}
+
+impl Drop for SolverWorker {
+    fn drop(&mut self) {
+        self.cancel();
     }
 }

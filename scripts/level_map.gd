@@ -75,6 +75,10 @@ func _ready() -> void:
 	update_hud()
 
 
+func _exit_tree() -> void:
+	stop_solver()
+
+
 func _process(_delta: float) -> void:
 	if _solving:
 		poll_solver()
