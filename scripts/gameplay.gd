@@ -89,7 +89,7 @@ func _auto_save():
 	elif level_map.get_actions_lurd().is_empty():
 		Database.clear_snapshot(SceneTransition.get_level_id(), true)
 	else:
-		Database.add_snapshot(SceneTransition.get_level_id(), level_map.get_actions_lurd(), true)
+		Database.add_snapshot(SceneTransition.get_level_id(), str(_get_actions()), true)
 
 
 func _input(_event: InputEvent) -> void:
@@ -123,9 +123,17 @@ func _on_pause_request_credits() -> void:
 
 func _on_level_solved() -> void:
 	await level_map.wait_for_moves_finished()
-	while _transform_state != 0:
-		_transform_level()
-	victory_menu.open(Actions.new(level_map.get_actions_lurd()))
+	victory_menu.open(_get_actions())
+
+
+func _get_actions() -> Actions:
+	var actions := Actions.new(level_map.get_actions_lurd())
+	var rotations := (4 - (_transform_state % 4)) % 4
+	for _i in rotations:
+		actions.rotate_cw()
+	if _transform_state >= 4:
+		actions.flip_horizontal()
+	return actions
 
 
 ## Advances the level to the next rotation/flip transform step.
